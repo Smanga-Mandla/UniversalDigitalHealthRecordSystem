@@ -1,6 +1,7 @@
 package com.udhr.backend.config;
 
 import com.udhr.backend.security.JwtAuthenticationFilter;
+import com.udhr.backend.security.RateLimitFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,12 +25,14 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final RateLimitFilter rateLimitFilter;
 
     @Value("${udhr.cors.allowed-origin}")
     private String allowedOrigin;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, RateLimitFilter rateLimitFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.rateLimitFilter = rateLimitFilter;
     }
 
     @Bean
@@ -39,15 +42,19 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/api/health", "/h2-console/**").permitAll()
+                    .requestMatchers("/api/auth/login", "/api/health", "/h2-console/**").permitAll()
+                    .requestMatchers("/api/auth/mfa/setup", "/api/auth/mfa/verify").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/patients/*/records").hasAnyRole("DOCTOR", "NURSE")
+                        .requestMatchers("/api/clinical/**").hasAnyRole("ADMIN", "DOCTOR", "NURSE")
                         .requestMatchers("/api/patients/**").hasAnyRole("ADMIN", "DOCTOR", "NURSE")
                         .requestMatchers("/api/reports/**").hasAnyRole("ADMIN", "DOCTOR", "NURSE")
                         .requestMatchers("/api/facilities/**").hasAnyRole("ADMIN", "DOCTOR", "NURSE")
                         .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
 @Transactional
@@ -43,6 +44,14 @@ public class UserService {
         user.setRole(parseRole(request.role()));
         user.setFacilityName(request.facilityName().trim());
 
+        return UserResponse.fromEntity(appUserRepository.save(user));
+    }
+
+    public UserResponse resetPassword(String username, String newPassword) {
+        AppUser user = appUserRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "User not found"));
+
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
         return UserResponse.fromEntity(appUserRepository.save(user));
     }
 

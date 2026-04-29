@@ -12,6 +12,10 @@ public record PatientDetailResponse(
         LocalDate dob,
         String sex,
         String facilityName,
+    String nextOfKinName,
+    String nextOfKinPhone,
+    String emergencyContactName,
+    String emergencyContactPhone,
         List<String> chronicConditions,
         List<String> allergies,
         List<MedicalRecordResponse> records
@@ -24,6 +28,10 @@ public record PatientDetailResponse(
                 patient.getDob(),
                 patient.getSex(),
                 patient.getFacilityName(),
+                patient.getNextOfKinName(),
+                patient.getNextOfKinPhone(),
+                patient.getEmergencyContactName(),
+                patient.getEmergencyContactPhone(),
                 patient.getChronicConditions(),
                 patient.getAllergies(),
                 patient.getRecords().stream().map(MedicalRecordResponse::fromEntity).toList()

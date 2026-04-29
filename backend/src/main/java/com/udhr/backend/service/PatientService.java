@@ -24,10 +24,12 @@ public class PatientService {
 
     private final PatientRepository patientRepository;
     private final AppUserRepository appUserRepository;
+    private final AuditService auditService;
 
-    public PatientService(PatientRepository patientRepository, AppUserRepository appUserRepository) {
+    public PatientService(PatientRepository patientRepository, AppUserRepository appUserRepository, AuditService auditService) {
         this.patientRepository = patientRepository;
         this.appUserRepository = appUserRepository;
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -45,7 +47,7 @@ public class PatientService {
         return PatientDetailResponse.fromEntity(patient);
     }
 
-    public PatientDetailResponse createPatient(PatientRequest request) {
+    public PatientDetailResponse createPatient(PatientRequest request, String username) {
         if (patientRepository.existsById(request.idNumber())) {
             throw new ResponseStatusException(BAD_REQUEST, "Patient already exists");
         }
@@ -57,13 +59,21 @@ public class PatientService {
         patient.setDob(request.dob());
         patient.setSex(request.sex().trim());
         patient.setFacilityName(request.facilityName().trim());
+        patient.setNextOfKinName(blankToNull(request.nextOfKinName()));
+        patient.setNextOfKinPhone(blankToNull(request.nextOfKinPhone()));
+        patient.setEmergencyContactName(blankToNull(request.emergencyContactName()));
+        patient.setEmergencyContactPhone(blankToNull(request.emergencyContactPhone()));
         patient.setChronicConditions(cleanList(request.chronicConditions()));
         patient.setAllergies(cleanList(request.allergies()));
 
-        return PatientDetailResponse.fromEntity(patientRepository.save(patient));
+        Patient saved = patientRepository.save(patient);
+        auditService.log(username, "PATIENT_REGISTERED",
+                "Registered patient " + request.firstName() + " " + request.lastName(),
+                saved.getIdNumber());
+        return PatientDetailResponse.fromEntity(saved);
     }
 
-    public MedicalRecordResponse addRecord(String idNumber, MedicalRecordRequest request) {
+    public MedicalRecordResponse addRecord(String idNumber, MedicalRecordRequest request, String username) {
         Patient patient = patientRepository.findById(idNumber)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Patient not found"));
 
@@ -76,7 +86,27 @@ public class PatientService {
 
         patient.addRecord(record);
         patientRepository.save(patient);
+        auditService.log(username, "MEDICAL_RECORD_ADDED",
+                "Added record: " + request.diagnosis(), idNumber);
         return MedicalRecordResponse.fromEntity(record);
+    }
+
+    @Transactional(readOnly = true)
+    public AllergyCheckResponse checkAllergy(String patientIdNumber, String prescription) {
+        Patient patient = patientRepository.findById(patientIdNumber)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Patient not found"));
+
+        String prescriptionLower = prescription.toLowerCase();
+        List<String> matched = patient.getAllergies().stream()
+                .filter(allergy -> !allergy.equalsIgnoreCase("None recorded")
+                        && prescriptionLower.contains(allergy.toLowerCase()))
+                .toList();
+
+        boolean hasAlert = !matched.isEmpty();
+        String message = hasAlert
+                ? "ALERT: Prescription contains allergen(s): " + String.join(", ", matched)
+                : "No known allergy conflicts detected.";
+        return new AllergyCheckResponse(hasAlert, matched, message);
     }
 
     @Transactional(readOnly = true)

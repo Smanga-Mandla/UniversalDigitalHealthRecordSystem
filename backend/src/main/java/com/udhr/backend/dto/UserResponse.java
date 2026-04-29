@@ -7,7 +7,8 @@ public record UserResponse(
         String fullName,
         String username,
         String role,
-        String facilityName
+    String facilityName,
+    boolean mfaEnabled
 ) {
     public static UserResponse fromEntity(AppUser user) {
         return new UserResponse(
@@ -15,7 +16,8 @@ public record UserResponse(
                 user.getFullName(),
                 user.getUsername(),
                 user.getRole().name(),
-                user.getFacilityName()
+                user.getFacilityName(),
+                user.isMfaEnabled()
         );
     }
 }

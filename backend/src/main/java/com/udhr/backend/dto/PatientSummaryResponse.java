@@ -12,6 +12,8 @@ public record PatientSummaryResponse(
         LocalDate dob,
         String sex,
         String facilityName,
+    String nextOfKinName,
+    String emergencyContactPhone,
         List<String> chronicConditions,
         List<String> allergies
 ) {
@@ -23,6 +25,8 @@ public record PatientSummaryResponse(
                 patient.getDob(),
                 patient.getSex(),
                 patient.getFacilityName(),
+                patient.getNextOfKinName(),
+                patient.getEmergencyContactPhone(),
                 patient.getChronicConditions(),
                 patient.getAllergies()
         );

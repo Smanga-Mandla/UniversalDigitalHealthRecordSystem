@@ -38,6 +38,21 @@ export function loginRequest(credentials) {
   })
 }
 
+export function setupMfa(token) {
+  return apiRequest('/api/auth/mfa/setup', {
+    method: 'POST',
+    token,
+  })
+}
+
+export function verifyMfa(code, token) {
+  return apiRequest('/api/auth/mfa/verify', {
+    method: 'POST',
+    body: { code },
+    token,
+  })
+}
+
 export function fetchPatients(search, token) {
   const query = search ? `?search=${encodeURIComponent(search)}` : ''
   return apiRequest(`/api/patients${query}`, { token })
@@ -75,6 +90,14 @@ export function createUser(payload, token) {
   })
 }
 
+export function resetUserPassword(username, newPassword, token) {
+  return apiRequest(`/api/users/${encodeURIComponent(username)}/reset-password`, {
+    method: 'PATCH',
+    body: { newPassword },
+    token,
+  })
+}
+
 export function fetchOverview(token) {
   return apiRequest('/api/reports/overview', { token })
 }
@@ -86,3 +109,119 @@ export function queueSync(facilityName, token) {
     token,
   })
 }
+
+// ── Appointments ──────────────────────────────────────────────────────────────
+export function fetchAppointments(token) {
+  return apiRequest('/api/appointments', { token })
+}
+
+export function createAppointment(payload, token) {
+  return apiRequest('/api/appointments', { method: 'POST', body: payload, token })
+}
+
+export function updateAppointmentStatus(id, status, token) {
+  return apiRequest(`/api/appointments/${id}/status?status=${status}`, { method: 'PATCH', token })
+}
+
+// ── Referrals ─────────────────────────────────────────────────────────────────
+export function fetchReferrals(token) {
+  return apiRequest('/api/referrals', { token })
+}
+
+export function createReferral(payload, token) {
+  return apiRequest('/api/referrals', { method: 'POST', body: payload, token })
+}
+
+export function updateReferralStatus(id, status, feedback, token) {
+  const params = new URLSearchParams({ status })
+  if (feedback) params.append('feedback', feedback)
+  return apiRequest(`/api/referrals/${id}/status?${params}`, { method: 'PATCH', token })
+}
+
+// ── Clinical Safety ───────────────────────────────────────────────────────────
+export function checkAllergy(patientIdNumber, prescription, token) {
+  return apiRequest('/api/patients/allergy-check', {
+    method: 'POST',
+    body: { patientIdNumber, prescription },
+    token,
+  })
+}
+
+export function exportFhir(idNumber, token) {
+  return apiRequest(`/api/patients/${encodeURIComponent(idNumber)}/fhir`, { token })
+}
+
+// ── Audit Logs ────────────────────────────────────────────────────────────────
+export function fetchAuditLogs(token, limit = 100) {
+  return apiRequest(`/api/audit-logs?limit=${limit}`, { token })
+}
+
+// ── System Health ─────────────────────────────────────────────────────────────
+export function fetchHealth() {
+  return apiRequest('/api/health')
+}
+
+// ── Clinical Data ─────────────────────────────────────────────────────────────
+export function addVitals(payload, token) {
+  return apiRequest('/api/clinical/vitals', {
+    method: 'POST',
+    body: payload,
+    token,
+  })
+}
+
+export function fetchVitals(patientIdNumber, token) {
+  return apiRequest(`/api/clinical/vitals/${encodeURIComponent(patientIdNumber)}`, { token })
+}
+
+export function addLabResult(payload, token) {
+  return apiRequest('/api/clinical/lab-results', {
+    method: 'POST',
+    body: payload,
+    token,
+  })
+}
+
+export function fetchLabResults(patientIdNumber, token) {
+  return apiRequest(`/api/clinical/lab-results/${encodeURIComponent(patientIdNumber)}`, { token })
+}
+
+export function addMedication(payload, token) {
+  return apiRequest('/api/clinical/medications', {
+    method: 'POST',
+    body: payload,
+    token,
+  })
+}
+
+export function fetchMedications(patientIdNumber, token) {
+  return apiRequest(`/api/clinical/medications/${encodeURIComponent(patientIdNumber)}`, { token })
+}
+
+export function updateMedicationStatus(id, status, token) {
+  return apiRequest(`/api/clinical/medications/${id}/status?status=${encodeURIComponent(status)}`, {
+    method: 'PATCH',
+    token,
+  })
+}
+
+export function recordConsent(payload, token) {
+  return apiRequest('/api/clinical/consents', {
+    method: 'POST',
+    body: payload,
+    token,
+  })
+}
+
+export function fetchConsents(patientIdNumber, token) {
+  return apiRequest(`/api/clinical/consents/${encodeURIComponent(patientIdNumber)}`, { token })
+}
+
+export function checkDrugInteractions(drugNames, token) {
+  return apiRequest('/api/clinical/drug-interactions', {
+    method: 'POST',
+    body: { drugNames },
+    token,
+  })
+}
+

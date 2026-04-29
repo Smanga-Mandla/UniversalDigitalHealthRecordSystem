@@ -2,9 +2,11 @@ package com.udhr.backend.model;
 
 import jakarta.persistence.*;
 
+import java.security.Principal;
+
 @Entity
 @Table(name = "app_users")
-public class AppUser {
+public class AppUser implements Principal {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,6 +28,11 @@ public class AppUser {
     @Column(nullable = false)
     private String facilityName;
 
+    @Column
+    private Boolean mfaEnabled = false;
+
+    private String mfaSecret;
+
     public Long getId() {
         return id;
     }
@@ -43,6 +50,11 @@ public class AppUser {
     }
 
     public String getUsername() {
+        return username;
+    }
+
+    @Override
+    public String getName() {
         return username;
     }
 
@@ -72,5 +84,21 @@ public class AppUser {
 
     public void setFacilityName(String facilityName) {
         this.facilityName = facilityName;
+    }
+
+    public boolean isMfaEnabled() {
+        return Boolean.TRUE.equals(mfaEnabled);
+    }
+
+    public void setMfaEnabled(boolean mfaEnabled) {
+        this.mfaEnabled = mfaEnabled;
+    }
+
+    public String getMfaSecret() {
+        return mfaSecret;
+    }
+
+    public void setMfaSecret(String mfaSecret) {
+        this.mfaSecret = mfaSecret;
     }
 }

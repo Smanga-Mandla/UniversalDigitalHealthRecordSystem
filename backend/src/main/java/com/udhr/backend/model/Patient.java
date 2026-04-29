@@ -28,6 +28,14 @@ public class Patient {
     @Column(nullable = false)
     private String facilityName;
 
+    private String nextOfKinName;
+
+    private String nextOfKinPhone;
+
+    private String emergencyContactName;
+
+    private String emergencyContactPhone;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "patient_chronic_conditions", joinColumns = @JoinColumn(name = "patient_id_number"))
     @Column(name = "condition_name")
@@ -93,6 +101,38 @@ public class Patient {
 
     public void setFacilityName(String facilityName) {
         this.facilityName = facilityName;
+    }
+
+    public String getNextOfKinName() {
+        return nextOfKinName;
+    }
+
+    public void setNextOfKinName(String nextOfKinName) {
+        this.nextOfKinName = nextOfKinName;
+    }
+
+    public String getNextOfKinPhone() {
+        return nextOfKinPhone;
+    }
+
+    public void setNextOfKinPhone(String nextOfKinPhone) {
+        this.nextOfKinPhone = nextOfKinPhone;
+    }
+
+    public String getEmergencyContactName() {
+        return emergencyContactName;
+    }
+
+    public void setEmergencyContactName(String emergencyContactName) {
+        this.emergencyContactName = emergencyContactName;
+    }
+
+    public String getEmergencyContactPhone() {
+        return emergencyContactPhone;
+    }
+
+    public void setEmergencyContactPhone(String emergencyContactPhone) {
+        this.emergencyContactPhone = emergencyContactPhone;
     }
 
     public List<String> getChronicConditions() {

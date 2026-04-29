@@ -13,6 +13,10 @@ public record PatientRequest(
         LocalDate dob,
         @NotBlank String sex,
         @NotBlank String facilityName,
+        String nextOfKinName,
+        String nextOfKinPhone,
+        String emergencyContactName,
+        String emergencyContactPhone,
         List<String> chronicConditions,
         List<String> allergies
 ) {
