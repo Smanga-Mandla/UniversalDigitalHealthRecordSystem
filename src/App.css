@@ -353,6 +353,7 @@ button.list-item {
 .status-rejected   { background: #ffe4e6; color: #9f1239; }
 
 
+/* ── Tablet (≤ 900 px) ── */
 @media (max-width: 900px) {
   .masthead {
     padding: 18px;
@@ -364,5 +365,150 @@ button.list-item {
   .sync-grid,
   .form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ── Phone (≤ 600 px) ── */
+@media (max-width: 600px) {
+  /* Shell */
+  .app-shell {
+    width: 100%;
+    margin: 12px auto 24px;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+
+  /* Login screen */
+  .masthead--login {
+    width: 100%;
+    border-radius: 0;
+    padding: 32px 20px 36px;
+    min-height: 100svh;
+    justify-content: center;
+    box-shadow: none;
+  }
+
+  .login-card {
+    padding: 20px 16px 24px;
+    border-radius: 12px;
+  }
+
+  .login-card h2 {
+    font-size: 1.25rem;
+  }
+
+  /* Dashboard header */
+  .dashboard-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dashboard-head h2 {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+
+  .dashboard-head p {
+    font-size: 0.82rem;
+    margin: 0;
+  }
+
+  .dashboard-head .secondary-btn {
+    align-self: flex-end;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+
+  /* Tab bar: make tabs larger touch targets, show scroll hint */
+  .tabs {
+    gap: 6px;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+  }
+
+  /* Cards */
+  .card {
+    padding: 14px 12px;
+    border-radius: 12px;
+  }
+
+  .card h3 {
+    font-size: 1rem;
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+
+  /* Form grids already collapse to 1 col at 900px; ensure buttons span full width */
+  .form-grid .primary-btn,
+  .form-grid .secondary-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 12px;
+    font-size: 0.95rem;
+  }
+
+  /* Standalone buttons */
+  .primary-btn {
+    width: 100%;
+    padding: 12px;
+  }
+
+  /* Inputs and selects: minimum touch height */
+  input,
+  select {
+    min-height: 44px;
+    font-size: 16px; /* prevents iOS zoom on focus */
+  }
+
+  /* List panels: remove max-height cap so content doesn't get cut off */
+  .list-panel {
+    max-height: none;
+  }
+
+  /* Stat cards: smaller number */
+  .stat-number {
+    font-size: 2rem;
+  }
+
+  /* Timeline */
+  .timeline-item {
+    padding: 8px;
+  }
+
+  /* Toast: full-width at bottom */
+  .toast {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    text-align: center;
+    font-size: 0.88rem;
+  }
+
+  /* Status badge: bigger on mobile */
+  .status-badge {
+    font-size: 0.78rem;
+    padding: 3px 10px;
+  }
+
+  /* Masthead title on dashboard */
+  .masthead h1 {
+    font-size: 1.4rem;
+  }
+
+  .masthead {
+    padding: 14px;
+    border-radius: 12px;
   }
 }
