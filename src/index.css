@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #e9f3f3;
+  --card-bg: #fbfefe;
+  --ink: #0f2130;
+  --ink-soft: #2f4b5a;
+  --border: #cadbe3;
+  --shadow: 0 12px 30px rgba(15, 35, 50, 0.08);
+  font-family: 'Barlow', 'Segoe UI', sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: #ffffff;
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 6px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+p,
+small {
+  color: var(--ink-soft);
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+code {
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+}
