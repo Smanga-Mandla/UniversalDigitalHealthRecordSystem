@@ -1,11 +1,10 @@
 services:
   - type: web
     name: udhr-api
-    runtime: java
+    runtime: docker
     rootDir: backend
     plan: free
-    buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -Dserver.port=$PORT -jar $(ls target/*.jar | grep -v 'original' | head -n 1)
+    dockerfilePath: ./Dockerfile
     envVars:
       - key: UDHR_JWT_SECRET
         generateValue: true
